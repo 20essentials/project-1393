@@ -494,6 +494,7 @@ export const controls = defineControls({
       even = 0;
     },
   },
+  //@ts-ignore
   'Test Resolution': import.meta.env.DEV && {
     onButtonClick() {
       // bitpacked is done by default
