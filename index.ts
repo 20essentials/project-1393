@@ -117,13 +117,13 @@ for (const controls of Object.values(example)) {
       if ('onSelectChange' in params) {
         const select = document.createElement('select');
         select.innerHTML = params.options
-          .map((option) => `<option value="${option}">${option}</option>`)
+          .map((option) => `<option value="${option}" style="background:#222;color:#fff">${option}</option>`)
           .join('');
         select.value = params.initial;
         select.style.padding = '0.25rem';
         select.style.border = '1px solid rgba(255,255,255,0.2)';
         select.style.borderRadius = '0.3rem';
-        select.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        select.style.backgroundColor = '#222';
         select.style.color = '#fff';
         select.style.fontSize = '0.8rem';
 
