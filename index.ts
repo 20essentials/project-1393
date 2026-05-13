@@ -1,14 +1,12 @@
 import { d } from 'typegpu';
 
 const body = document.querySelector('body') as HTMLBodyElement;
-body.style.display = 'flex';
-body.style.flexDirection = 'column';
-body.style.alignItems = 'center';
-body.style.height = '100vh';
-body.style.gap = '1.5rem';
 body.style.margin = '0';
-body.style.boxSizing = 'border-box';
-body.style.padding = '1rem';
+body.style.padding = '0';
+body.style.overflow = 'hidden';
+body.style.width = '100vw';
+body.style.height = '100vh';
+body.style.position = 'relative';
 
 // Resize canvases
 for (const canvas of document.querySelectorAll('canvas')) {
@@ -24,24 +22,17 @@ for (const canvas of document.querySelectorAll('canvas')) {
   frame.appendChild(canvas);
   container.appendChild(frame);
 
-  container.style.display = 'flex';
-  container.style.flex = '1';
-  container.style.justifyContent = 'center';
-  container.style.alignItems = 'top';
+  container.style.position = 'absolute';
+  container.style.top = '0';
+  container.style.left = '0';
   container.style.width = '100%';
+  container.style.height = '100%';
 
   container.style.containerType = 'size';
 
   frame.style.position = 'relative';
-
-  if (canvas.dataset.fitToContainer !== undefined) {
-    frame.style.width = '100%';
-    frame.style.height = '100%';
-  } else {
-    const aspectRatio = canvas.dataset.aspectRatio ?? '1';
-    frame.style.aspectRatio = aspectRatio;
-    frame.style.height = `min(calc(min(100cqw, 100cqh)/(${aspectRatio})), min(100cqw, 100cqh))`;
-  }
+  frame.style.width = '100%';
+  frame.style.height = '100%';
 
   canvas.style.position = 'absolute';
   canvas.style.width = '100%';
@@ -57,14 +48,23 @@ for (const canvas of document.querySelectorAll('canvas')) {
 }
 
 const controlsPanel = document.createElement('div');
+controlsPanel.style.position = 'absolute';
+controlsPanel.style.top = '1rem';
+controlsPanel.style.right = '1rem';
+controlsPanel.style.zIndex = '10';
+controlsPanel.style.backgroundColor = 'rgba(0, 0, 0, 0.75)';
+controlsPanel.style.padding = '0.75rem';
+controlsPanel.style.borderRadius = '0.5rem';
+controlsPanel.style.color = '#fff';
+controlsPanel.style.maxHeight = 'calc(100vh - 2rem)';
+controlsPanel.style.overflowY = 'auto';
 controlsPanel.style.display = 'grid';
 controlsPanel.style.gridTemplateColumns = '1fr 1fr';
-controlsPanel.style.gap = '1rem';
-if (body.firstChild) {
-  body.insertBefore(controlsPanel, body.firstChild);
-} else {
-  body.appendChild(controlsPanel);
-}
+controlsPanel.style.gap = '0.75rem';
+controlsPanel.style.fontFamily = 'system-ui, sans-serif';
+controlsPanel.style.fontSize = '0.8rem';
+controlsPanel.style.minWidth = '260px';
+body.appendChild(controlsPanel);
 
 // Execute example
 const example = await import('./src/index');
@@ -80,6 +80,13 @@ for (const controls of Object.values(example)) {
       const button = document.createElement('button');
       button.innerText = label;
       button.style.gridColumn = 'span 2';
+      button.style.padding = '0.4rem 0.8rem';
+      button.style.border = '1px solid rgba(255,255,255,0.2)';
+      button.style.borderRadius = '0.3rem';
+      button.style.backgroundColor = 'rgba(255,255,255,0.1)';
+      button.style.color = '#fff';
+      button.style.cursor = 'pointer';
+      button.style.fontSize = '0.8rem';
       button.addEventListener('click', () => params.onButtonClick());
       controlsPanel.appendChild(button);
     } else {
@@ -87,6 +94,9 @@ for (const controls of Object.values(example)) {
       controlRow.style.display = 'contents';
       const labelDiv = document.createElement('div');
       labelDiv.innerText = label;
+      labelDiv.style.color = '#fff';
+      labelDiv.style.display = 'flex';
+      labelDiv.style.alignItems = 'center';
       controlRow.appendChild(labelDiv);
 
       if ('onSliderChange' in params) {
@@ -110,6 +120,12 @@ for (const controls of Object.values(example)) {
           .map((option) => `<option value="${option}">${option}</option>`)
           .join('');
         select.value = params.initial;
+        select.style.padding = '0.25rem';
+        select.style.border = '1px solid rgba(255,255,255,0.2)';
+        select.style.borderRadius = '0.3rem';
+        select.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        select.style.color = '#fff';
+        select.style.fontSize = '0.8rem';
 
         select.addEventListener('change', () => {
           params.onSelectChange(select.value);
@@ -137,6 +153,8 @@ for (const controls of Object.values(example)) {
 
           const labelSpan = document.createElement('span');
           labelSpan.innerText = labels[i];
+          labelSpan.style.color = '#fff';
+          labelSpan.style.fontSize = '0.75rem';
 
           const slider = document.createElement('input');
           slider.type = 'range';
@@ -162,6 +180,13 @@ for (const controls of Object.values(example)) {
       if ('onColorChange' in params) {
         const input = document.createElement('input');
         input.type = 'color';
+        input.style.width = '100%';
+        input.style.height = '1.8rem';
+        input.style.padding = '0';
+        input.style.border = '1px solid rgba(255,255,255,0.2)';
+        input.style.borderRadius = '0.3rem';
+        input.style.backgroundColor = 'transparent';
+        input.style.cursor = 'pointer';
 
         const initial = params.initial ?? [0, 0, 0];
         input.value = rgbToHex(initial);
@@ -178,6 +203,7 @@ for (const controls of Object.values(example)) {
         const toggle = document.createElement('input');
         toggle.type = 'checkbox';
         toggle.checked = params.initial ?? false;
+        toggle.style.accentColor = '#4a9eff';
 
         toggle.addEventListener('change', () => {
           params.onToggleChange(toggle.checked);
@@ -190,6 +216,12 @@ for (const controls of Object.values(example)) {
       if ('onTextChange' in params) {
         const input = document.createElement('input');
         input.value = params.initial ?? '';
+        input.style.padding = '0.25rem';
+        input.style.border = '1px solid rgba(255,255,255,0.2)';
+        input.style.borderRadius = '0.3rem';
+        input.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        input.style.color = '#fff';
+        input.style.fontSize = '0.8rem';
 
         input.addEventListener('input', () => {
           params.onTextChange(input.value);
